@@ -1,7 +1,10 @@
 # Build directories
 build/
+build-*/
 cmake-build-*/
 out/
+dist/
+pkg_out/
 
 # Prerequisites
 *.d

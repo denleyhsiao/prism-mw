@@ -13,6 +13,8 @@
 ```text
 prism_mw/
 ├── CMakeLists.txt              # 核心基础库 CMake 构建、install 导出与 CPack 打包配置
+├── Dockerfile                  # 多阶段 Docker 构建（builder / export / sdk / runtime）
+├── docker-compose.yml          # 容器化示例运行与开发容器编排配置
 ├── cmake/
 │   └── prism_mwConfig.cmake.in # find_package(prism_mw) CMake 包配置模板
 ├── include/prism_mw/           # 公共头文件（单一聚合头 prism_mw/prism_mw.hpp）
@@ -20,7 +22,8 @@ prism_mw/
 ├── example/                    # 可独立构建的示例工程（StaticDemo / BorderDemo / StyleDemo）
 ├── test/                       # 可独立构建的 GoogleTest 单元测试与并发集成测试工程
 ├── script/
-│   └── build_and_test.sh       # 本地一键构建与测试脚本
+│   ├── build_and_test.sh       # 本地一键构建与测试脚本
+│   └── docker_build.sh         # Docker 一键构建、运行示例与导出 Linux 预编译包脚本
 ├── .github/workflows/
 │   └── ci-and-release.yml      # 多平台 CI 验证、产物上传与 Tag 自动发版工作流
 ├── doc/                        # Prism-MW 原始学术论文与胶片文献
@@ -232,6 +235,49 @@ ctest --test-dir build-test --output-on-failure
 cmake -S example -B build-example -DCMAKE_PREFIX_PATH=/tmp/prism_mw_sdk
 cmake --build build-example -j
 ./build-example/prism_static_demo
+```
+
+---
+
+## Docker 构建与容器化使用
+
+项目内置多阶段 [Dockerfile](Dockerfile)（包含 `builder`、`export`、`sdk`、`runtime` 四个构建阶段），无需在宿主机安装任何 C++ 工具链或 GoogleTest 即可完成编译、单测、示例运行与 Linux SDK 预编译包导出。
+
+### 1. 一键脚本运行或导出（推荐）
+
+```bash
+# 构建镜像（构建过程中自动运行全量单元测试）并依次运行三个示例容器
+./script/docker_build.sh --run
+
+# 在 macOS / Windows / Linux 上直接导出 Linux 预编译 SDK 压缩包到 ./dist/
+./script/docker_build.sh --export
+
+# 构建预装好 prism_mw SDK 与 CMake/G++ 工具链的开发基础镜像 (prism-mw:sdk)
+./script/docker_build.sh --sdk
+```
+
+### 2. 原生 Docker / Docker Compose 命令
+
+```bash
+# 构建极简运行时镜像并运行不同示例（含跨地址空间 TCP 回环 BorderDemo）
+docker build -t prism-mw .
+docker run --rm prism-mw prism_static_demo
+docker run --rm prism-mw prism_style_demo
+docker run --rm prism-mw prism_border_demo
+
+# 使用 Docker Compose 运行指定服务或进入 SDK 交互开发环境
+docker compose run --rm border-demo
+docker compose run --rm sdk-dev
+```
+
+### 3. 基于 `sdk` 镜像构建下游业务应用
+
+```dockerfile
+FROM prism-mw:sdk
+WORKDIR /app
+COPY . .
+# 镜像内 /usr/local 已预装 prism_mw，直接 find_package(prism_mw CONFIG REQUIRED) 即可
+RUN cmake -S . -B build -G Ninja && cmake --build build
 ```
 
 ---

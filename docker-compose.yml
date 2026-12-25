@@ -1,0 +1,33 @@
+services:
+  static-demo:
+    build:
+      context: .
+      target: runtime
+    image: prism-mw:latest
+    command: ["prism_static_demo"]
+
+  style-demo:
+    build:
+      context: .
+      target: runtime
+    image: prism-mw:latest
+    command: ["prism_style_demo"]
+
+  border-demo:
+    build:
+      context: .
+      target: runtime
+    image: prism-mw:latest
+    command: ["prism_border_demo"]
+
+  sdk-dev:
+    build:
+      context: .
+      target: sdk
+    image: prism-mw:sdk
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    command: ["/bin/bash"]
+    stdin_open: true
+    tty: true

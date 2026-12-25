@@ -1,0 +1,15 @@
+# Exclude build artifacts, git metadata, papers, and legacy WinCE sources from Docker context
+.git
+.github
+.vscode
+.idea
+.DS_Store
+build
+build-*
+cmake-build-*
+dist
+out
+pkg_out
+doc
+legacy
+compile_commands.json
