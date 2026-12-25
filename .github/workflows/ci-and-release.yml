@@ -37,13 +37,13 @@ jobs:
             ext: tar.gz
             run_tests: true
           - target: macos-arm64
-            os: macos-14
+            os: macos-latest
             cmake_args: "-DCMAKE_OSX_ARCHITECTURES=arm64"
             cpack_gen: TGZ
             ext: tar.gz
             run_tests: true
           - target: macos-x86_64
-            os: macos-14
+            os: macos-latest
             cmake_args: "-DCMAKE_OSX_ARCHITECTURES=x86_64"
             cpack_gen: TGZ
             ext: tar.gz
