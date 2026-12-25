@@ -16,6 +16,10 @@ if [[ "$(uname -s)" == "Darwin" ]] && [[ -x "/Library/Developer/CommandLineTools
   fi
 fi
 
-cmake -S "${WORK_PATH}" -B "${BUILD_PATH}" "${CMAKE_EXTRA_ARGS[@]+"${CMAKE_EXTRA_ARGS[@]}"}"
+cmake -S "${WORK_PATH}" -B "${BUILD_PATH}" \
+  -DPRISM_MW_BUILD_TESTS=ON \
+  -DPRISM_MW_BUILD_EXAMPLES=ON \
+  "${CMAKE_EXTRA_ARGS[@]+"${CMAKE_EXTRA_ARGS[@]}"}"
+
 cmake --build "${BUILD_PATH}" -j
 ctest --test-dir "${BUILD_PATH}" --output-on-failure

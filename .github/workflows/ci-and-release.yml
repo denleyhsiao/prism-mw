@@ -1,0 +1,141 @@
+name: Build, Test & Release Packages
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-package:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-24.04
+            cmake_args: ""
+            cpack_gen: TGZ
+            ext: tar.gz
+            run_tests: true
+          - target: linux-arm64
+            os: ubuntu-24.04-arm
+            cmake_args: ""
+            cpack_gen: TGZ
+            ext: tar.gz
+            run_tests: true
+          - target: macos-arm64
+            os: macos-14
+            cmake_args: "-DCMAKE_OSX_ARCHITECTURES=arm64"
+            cpack_gen: TGZ
+            ext: tar.gz
+            run_tests: true
+          - target: macos-x86_64
+            os: macos-14
+            cmake_args: "-DCMAKE_OSX_ARCHITECTURES=x86_64"
+            cpack_gen: TGZ
+            ext: tar.gz
+            run_tests: false
+          - target: windows-x86_64
+            os: windows-2022
+            cmake_args: ""
+            cpack_gen: ZIP
+            ext: zip
+            run_tests: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Prism-MW
+        shell: bash
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPRISM_MW_BUILD_TESTS=${{ matrix.run_tests && 'ON' || 'OFF' }} \
+            -DPRISM_MW_BUILD_EXAMPLES=ON \
+            -DPRISM_MW_INSTALL=ON \
+            -DPRISM_MW_INSTALL_EXAMPLES=ON \
+            ${{ matrix.cmake_args }}
+
+      - name: Build library, examples, and tests
+        shell: bash
+        run: cmake --build build --config Release --parallel
+
+      - name: Run unit & integration tests
+        if: matrix.run_tests
+        shell: bash
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+      - name: Install SDK and verify decoupled standalone consumer build
+        shell: bash
+        run: |
+          cmake --install build --config Release --prefix "${RUNNER_TEMP}/prism_mw_sdk"
+          cmake -S example -B build-consumer \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/prism_mw_sdk" \
+            ${{ matrix.cmake_args }}
+          cmake --build build-consumer --config Release --parallel
+
+      - name: Generate downloadable SDK package
+        shell: bash
+        run: |
+          mkdir -p dist
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            PKG_VER="${GITHUB_REF_NAME#v}"
+          else
+            PKG_VER="2.0.0-${GITHUB_SHA::7}"
+          fi
+          cpack --config build/CPackConfig.cmake -C Release -G "${{ matrix.cpack_gen }}" -B pkg_out
+          GENERATED_FILE="$(ls pkg_out/prism_mw-*.${{ matrix.ext }} | head -n 1)"
+          cp "${GENERATED_FILE}" "dist/prism_mw-${PKG_VER}-${{ matrix.target }}.${{ matrix.ext }}"
+          ls -lh dist/
+
+      - name: Upload platform SDK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prism_mw-${{ matrix.target }}
+          path: dist/prism_mw-*-${{ matrix.target }}.${{ matrix.ext }}
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-and-package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download all platform packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        working-directory: release_assets
+        run: |
+          sha256sum prism_mw-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release and attach platform downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release_assets/prism_mw-*
+            release_assets/SHA256SUMS.txt

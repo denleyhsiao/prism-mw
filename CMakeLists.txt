@@ -4,43 +4,67 @@ project(
   prism_mw
   VERSION 2.0.0
   DESCRIPTION "Modern C++23 implementation of Prism-MW Style-Aware Architectural Middleware"
+  HOMEPAGE_URL "https://github.com/argusai/prism_mw"
   LANGUAGES CXX
 )
 
-# Prefer C++23 (latest widely supported C++ standard; falls back cleanly to compiler's c++2b/c++23 flag)
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  set(PRISM_MW_IS_TOP_LEVEL ON)
+else()
+  set(PRISM_MW_IS_TOP_LEVEL OFF)
+endif()
 
-option(PRISM_MW_BUILD_TESTS "Build Prism-MW unit and integration tests" ON)
-option(PRISM_MW_BUILD_EXAMPLES "Build Prism-MW runnable example applications" ON)
+# Decoupled options: core library has zero third-party dependencies.
+# Tests default to OFF so library users never need GoogleTest installed.
+option(PRISM_MW_BUILD_SHARED "Build prism_mw as a shared library" OFF)
+option(PRISM_MW_BUILD_EXAMPLES "Build runnable Prism-MW example applications" ${PRISM_MW_IS_TOP_LEVEL})
+option(PRISM_MW_BUILD_TESTS "Build Prism-MW unit and integration tests" OFF)
+option(PRISM_MW_INSTALL "Generate install and package targets for prism_mw" ${PRISM_MW_IS_TOP_LEVEL})
+option(PRISM_MW_INSTALL_EXAMPLES "Include compiled example binaries in install/package output" OFF)
 
 find_package(Threads REQUIRED)
 
-add_library(prism_mw
-  src/prism_mw/address.cpp
-  src/prism_mw/event.cpp
-  src/prism_mw/fifo_scheduler.cpp
-  src/prism_mw/edf_scheduler.cpp
-  src/prism_mw/round_robin_dispatcher.cpp
-  src/prism_mw/monitor.cpp
-  src/prism_mw/scaffold.cpp
-  src/prism_mw/brick.cpp
-  src/prism_mw/port.cpp
-  src/prism_mw/component.cpp
-  src/prism_mw/connector.cpp
-  src/prism_mw/architecture.cpp
-  src/prism_mw/extensible.cpp
-  src/prism_mw/socket_distribution.cpp
+if(PRISM_MW_BUILD_SHARED)
+  set(PRISM_MW_LIB_TYPE SHARED)
+else()
+  set(PRISM_MW_LIB_TYPE STATIC)
+endif()
+
+add_library(prism_mw ${PRISM_MW_LIB_TYPE}
+  src/address.cpp
+  src/event.cpp
+  src/fifo_scheduler.cpp
+  src/edf_scheduler.cpp
+  src/round_robin_dispatcher.cpp
+  src/monitor.cpp
+  src/scaffold.cpp
+  src/brick.cpp
+  src/port.cpp
+  src/component.cpp
+  src/connector.cpp
+  src/architecture.cpp
+  src/extensible.cpp
+  src/socket_distribution.cpp
 )
 
 add_library(prism_mw::prism_mw ALIAS prism_mw)
 
+target_compile_features(prism_mw PUBLIC cxx_std_23)
+
+set_target_properties(prism_mw PROPERTIES
+  VERSION ${PROJECT_VERSION}
+  SOVERSION ${PROJECT_VERSION_MAJOR}
+  EXPORT_NAME prism_mw
+  CXX_EXTENSIONS OFF
+  WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
+
+include(GNUInstallDirs)
+
 target_include_directories(prism_mw
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 target_link_libraries(prism_mw
@@ -48,10 +72,79 @@ target_link_libraries(prism_mw
     Threads::Threads
 )
 
+if(WIN32)
+  target_link_libraries(prism_mw PRIVATE ws2_32)
+endif()
+
 if(MSVC)
-  target_compile_options(prism_mw PRIVATE /W4 /permissive-)
+  target_compile_options(prism_mw PRIVATE /W4 /permissive- /utf-8)
 else()
   target_compile_options(prism_mw PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(PRISM_MW_INSTALL)
+  include(CMakePackageConfigHelpers)
+
+  install(
+    TARGETS prism_mw
+    EXPORT prism_mwTargets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+  )
+
+  install(
+    DIRECTORY include/prism_mw
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+  )
+
+  install(
+    FILES README.md LICENSE
+    DESTINATION ${CMAKE_INSTALL_DOCDIR}
+  )
+
+  set(PRISM_MW_CMAKE_CONFIG_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/prism_mw")
+
+  configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/prism_mwConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfig.cmake"
+    INSTALL_DESTINATION "${PRISM_MW_CMAKE_CONFIG_DIR}"
+  )
+
+  write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+  )
+
+  install(
+    EXPORT prism_mwTargets
+    FILE prism_mwTargets.cmake
+    NAMESPACE prism_mw::
+    DESTINATION "${PRISM_MW_CMAKE_CONFIG_DIR}"
+  )
+
+  install(
+    FILES
+      "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfig.cmake"
+      "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfigVersion.cmake"
+    DESTINATION "${PRISM_MW_CMAKE_CONFIG_DIR}"
+  )
+
+  set(CPACK_PACKAGE_NAME "prism_mw")
+  set(CPACK_PACKAGE_VENDOR "Prism-MW")
+  set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+  set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
+  set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+  set(CPACK_RESOURCE_FILE_README "${CMAKE_CURRENT_SOURCE_DIR}/README.md")
+  set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+  if(WIN32)
+    set(CPACK_GENERATOR "ZIP")
+  else()
+    set(CPACK_GENERATOR "TGZ")
+  endif()
+  include(CPack)
 endif()
 
 if(PRISM_MW_BUILD_EXAMPLES)

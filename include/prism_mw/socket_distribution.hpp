@@ -4,6 +4,7 @@
 #include "prism_mw/extensible.hpp"
 
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -16,6 +17,14 @@ namespace prism_mw {
 
 class SocketDistribution : public AbstractDistribution {
 public:
+#ifdef _WIN32
+  using NativeSocket = std::uintptr_t;
+  static constexpr NativeSocket kInvalidSocket = ~static_cast<NativeSocket>(0);
+#else
+  using NativeSocket = int;
+  static constexpr NativeSocket kInvalidSocket = -1;
+#endif
+
   enum class Mode : std::uint8_t {
     Server = 0,
     Client = 1,
@@ -30,8 +39,8 @@ public:
       std::string remote_host,
       std::uint16_t remote_port);
 
-  // Creates a pair of connected POSIX stream-socket distribution endpoints (AF_UNIX socketpair)
-  // for zero-configuration local IPC across subsystem Architecture instances.
+  // Creates a pair of connected stream-socket distribution endpoints (POSIX AF_UNIX socketpair
+  // on Unix, loopback TCP pair on Windows) for local IPC across Architecture instances.
   [[nodiscard]] static std::pair<std::shared_ptr<SocketDistribution>,
                                  std::shared_ptr<SocketDistribution>>
   create_connected_pair();
@@ -54,13 +63,16 @@ public:
 
 private:
   SocketDistribution(Mode mode, std::string address, std::uint16_t port);
-  explicit SocketDistribution(int preconnected_fd);
+  explicit SocketDistribution(NativeSocket preconnected_fd);
 
   void accept_loop();
-  void reader_loop(int fd);
-  void remove_peer_fd(int fd);
-  static bool write_all(int fd, const std::byte* data, std::size_t len) noexcept;
-  static bool read_exact(int fd, std::byte* out, std::size_t len, const std::atomic<bool>& running) noexcept;
+  void reader_loop(NativeSocket fd);
+  void remove_peer_fd(NativeSocket fd);
+  static bool write_all(NativeSocket fd, const std::byte* data, std::size_t len) noexcept;
+  static bool read_exact(NativeSocket fd,
+                         std::byte* out,
+                         std::size_t len,
+                         const std::atomic<bool>& running) noexcept;
 
   Mode mode_;
   std::string address_;
@@ -68,10 +80,10 @@ private:
   std::atomic<std::uint16_t> bound_port_{0};
 
   std::atomic<bool> running_{false};
-  int listen_fd_{-1};
+  NativeSocket listen_fd_{kInvalidSocket};
 
   mutable std::mutex mutex_;
-  std::vector<int> peer_fds_;
+  std::vector<NativeSocket> peer_fds_;
   std::thread accept_thread_;
   std::vector<std::thread> reader_threads_;
 };
