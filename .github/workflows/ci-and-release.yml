@@ -16,10 +16,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 jobs:
   build-and-package:
-    name: Build (${{ matrix.target }})
+    name: Build (${{ matrix.build_macos_x86_64 && 'macos-arm64 & x86_64' || matrix.target }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -30,30 +35,28 @@ jobs:
             cpack_gen: TGZ
             ext: tar.gz
             run_tests: true
+            build_macos_x86_64: false
           - target: linux-arm64
             os: ubuntu-24.04-arm
             cmake_args: ""
             cpack_gen: TGZ
             ext: tar.gz
             run_tests: true
+            build_macos_x86_64: false
           - target: macos-arm64
             os: macos-latest
             cmake_args: "-DCMAKE_OSX_ARCHITECTURES=arm64"
             cpack_gen: TGZ
             ext: tar.gz
             run_tests: true
-          - target: macos-x86_64
-            os: macos-latest
-            cmake_args: "-DCMAKE_OSX_ARCHITECTURES=x86_64"
-            cpack_gen: TGZ
-            ext: tar.gz
-            run_tests: false
+            build_macos_x86_64: true
           - target: windows-x86_64
             os: windows-2022
             cmake_args: ""
             cpack_gen: ZIP
             ext: zip
             run_tests: true
+            build_macos_x86_64: false
 
     steps:
       - name: Checkout repository
@@ -112,9 +115,51 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Cross-compile, verify & package macos-x86_64
+        if: matrix.build_macos_x86_64
+        shell: bash
+        run: |
+          cmake -S . -B build-x86_64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPRISM_MW_BUILD_TESTS=OFF \
+            -DPRISM_MW_BUILD_EXAMPLES=ON \
+            -DPRISM_MW_INSTALL=ON \
+            -DPRISM_MW_INSTALL_EXAMPLES=ON \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64
+          cmake --build build-x86_64 --config Release --parallel
+
+          cmake --install build-x86_64 --config Release --prefix "${RUNNER_TEMP}/prism-mw-sdk-x86_64"
+          cmake -S example -B build-consumer-x86_64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/prism-mw-sdk-x86_64" \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64
+          cmake --build build-consumer-x86_64 --config Release --parallel
+
+          mkdir -p dist-x86_64
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            PKG_VER="${GITHUB_REF_NAME#v}"
+          else
+            PKG_VER="2.0.0-${GITHUB_SHA::7}"
+          fi
+          cpack --config build-x86_64/CPackConfig.cmake -C Release -G TGZ -B pkg_out_x86_64
+          GENERATED_FILE="$(ls pkg_out_x86_64/prism-mw-*.tar.gz | head -n 1)"
+          cp "${GENERATED_FILE}" "dist-x86_64/prism-mw-${PKG_VER}-macos-x86_64.tar.gz"
+          ls -lh dist-x86_64/
+
+      - name: Upload macos-x86_64 SDK artifact
+        if: matrix.build_macos_x86_64
+        uses: actions/upload-artifact@v4
+        with:
+          name: prism-mw-macos-x86_64
+          path: dist-x86_64/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+
   docker-build:
     name: Docker Multi-Stage Build & Smoke Test
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: write
@@ -173,6 +218,7 @@ jobs:
       - docker-build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
 
