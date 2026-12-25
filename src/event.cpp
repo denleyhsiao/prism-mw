@@ -1,4 +1,4 @@
-#include "prism_mw/event.hpp"
+#include "prism-mw/event.hpp"
 
 #include <atomic>
 #include <cstring>

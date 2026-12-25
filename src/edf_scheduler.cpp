@@ -1,4 +1,4 @@
-#include "prism_mw/edf_scheduler.hpp"
+#include "prism-mw/edf_scheduler.hpp"
 
 #include <algorithm>
 

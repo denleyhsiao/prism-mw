@@ -1,12 +1,12 @@
 #ifndef PRISM_MW_EXTENSIBLE_HPP_
 #define PRISM_MW_EXTENSIBLE_HPP_
 
-#include "prism_mw/architecture.hpp"
-#include "prism_mw/component.hpp"
-#include "prism_mw/connector.hpp"
-#include "prism_mw/event.hpp"
-#include "prism_mw/port.hpp"
-#include "prism_mw/types.hpp"
+#include "prism-mw/architecture.hpp"
+#include "prism-mw/component.hpp"
+#include "prism-mw/connector.hpp"
+#include "prism-mw/event.hpp"
+#include "prism-mw/port.hpp"
+#include "prism-mw/types.hpp"
 
 #include <atomic>
 #include <chrono>

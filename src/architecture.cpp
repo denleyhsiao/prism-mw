@@ -1,12 +1,13 @@
-#include "prism_mw/architecture.hpp"
+#include "prism-mw/architecture.hpp"
 
-#include "prism_mw/component.hpp"
-#include "prism_mw/connector.hpp"
-#include "prism_mw/extensible.hpp"
-#include "prism_mw/port.hpp"
-#include "prism_mw/scaffold.hpp"
+#include "prism-mw/component.hpp"
+#include "prism-mw/connector.hpp"
+#include "prism-mw/extensible.hpp"
+#include "prism-mw/port.hpp"
+#include "prism-mw/scaffold.hpp"
 
 #include <algorithm>
+#include <mutex>
 
 namespace prism_mw {
 

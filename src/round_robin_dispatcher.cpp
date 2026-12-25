@@ -1,9 +1,9 @@
-#include "prism_mw/round_robin_dispatcher.hpp"
+#include "prism-mw/round_robin_dispatcher.hpp"
 
-#include "prism_mw/brick.hpp"
-#include "prism_mw/event.hpp"
-#include "prism_mw/monitor.hpp"
-#include "prism_mw/scheduler.hpp"
+#include "prism-mw/brick.hpp"
+#include "prism-mw/event.hpp"
+#include "prism-mw/monitor.hpp"
+#include "prism-mw/scheduler.hpp"
 
 #include <algorithm>
 

@@ -1,5 +1,5 @@
-#include "prism_mw/brick.hpp"
-#include "prism_mw/scaffold.hpp"
+#include "prism-mw/brick.hpp"
+#include "prism-mw/scaffold.hpp"
 
 namespace prism_mw {
 

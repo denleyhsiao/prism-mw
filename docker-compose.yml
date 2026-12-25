@@ -4,21 +4,21 @@ services:
       context: .
       target: runtime
     image: prism-mw:latest
-    command: ["prism_static_demo"]
+    command: ["prism-mw-static-demo"]
 
   style-demo:
     build:
       context: .
       target: runtime
     image: prism-mw:latest
-    command: ["prism_style_demo"]
+    command: ["prism-mw-style-demo"]
 
   border-demo:
     build:
       context: .
       target: runtime
     image: prism-mw:latest
-    command: ["prism_border_demo"]
+    command: ["prism-mw-border-demo"]
 
   sdk-dev:
     build:

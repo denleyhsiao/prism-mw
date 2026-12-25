@@ -1,7 +1,7 @@
 #ifndef PRISM_MW_FIFO_SCHEDULER_HPP_
 #define PRISM_MW_FIFO_SCHEDULER_HPP_
 
-#include "prism_mw/scheduler.hpp"
+#include "prism-mw/scheduler.hpp"
 
 #include <condition_variable>
 #include <cstddef>

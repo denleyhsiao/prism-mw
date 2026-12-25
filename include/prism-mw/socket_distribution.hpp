@@ -1,7 +1,7 @@
 #ifndef PRISM_MW_SOCKET_DISTRIBUTION_HPP_
 #define PRISM_MW_SOCKET_DISTRIBUTION_HPP_
 
-#include "prism_mw/extensible.hpp"
+#include "prism-mw/extensible.hpp"
 
 #include <atomic>
 #include <cstddef>

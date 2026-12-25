@@ -1,7 +1,7 @@
 #ifndef PRISM_MW_ROUND_ROBIN_DISPATCHER_HPP_
 #define PRISM_MW_ROUND_ROBIN_DISPATCHER_HPP_
 
-#include "prism_mw/dispatcher.hpp"
+#include "prism-mw/dispatcher.hpp"
 
 #include <atomic>
 #include <chrono>

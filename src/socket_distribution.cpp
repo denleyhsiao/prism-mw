@@ -1,4 +1,4 @@
-#include "prism_mw/socket_distribution.hpp"
+#include "prism-mw/socket_distribution.hpp"
 
 #include <algorithm>
 #include <cstring>

@@ -1,5 +1,5 @@
-#include "prism_mw/extensible.hpp"
-#include "prism_mw/scaffold.hpp"
+#include "prism-mw/extensible.hpp"
+#include "prism-mw/scaffold.hpp"
 
 #include <algorithm>
 

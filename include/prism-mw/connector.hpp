@@ -1,8 +1,8 @@
 #ifndef PRISM_MW_CONNECTOR_HPP_
 #define PRISM_MW_CONNECTOR_HPP_
 
-#include "prism_mw/brick.hpp"
-#include "prism_mw/interfaces.hpp"
+#include "prism-mw/brick.hpp"
+#include "prism-mw/interfaces.hpp"
 
 #include <memory>
 #include <shared_mutex>

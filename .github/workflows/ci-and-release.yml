@@ -59,7 +59,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure Prism-MW
+      - name: Configure prism-mw
         shell: bash
         run: |
           cmake -S . -B build \
@@ -82,10 +82,10 @@ jobs:
       - name: Install SDK and verify decoupled standalone consumer build
         shell: bash
         run: |
-          cmake --install build --config Release --prefix "${RUNNER_TEMP}/prism_mw_sdk"
+          cmake --install build --config Release --prefix "${RUNNER_TEMP}/prism-mw-sdk"
           cmake -S example -B build-consumer \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/prism_mw_sdk" \
+            -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/prism-mw-sdk" \
             ${{ matrix.cmake_args }}
           cmake --build build-consumer --config Release --parallel
 
@@ -99,15 +99,15 @@ jobs:
             PKG_VER="2.0.0-${GITHUB_SHA::7}"
           fi
           cpack --config build/CPackConfig.cmake -C Release -G "${{ matrix.cpack_gen }}" -B pkg_out
-          GENERATED_FILE="$(ls pkg_out/prism_mw-*.${{ matrix.ext }} | head -n 1)"
-          cp "${GENERATED_FILE}" "dist/prism_mw-${PKG_VER}-${{ matrix.target }}.${{ matrix.ext }}"
+          GENERATED_FILE="$(ls pkg_out/prism-mw-*.${{ matrix.ext }} | head -n 1)"
+          cp "${GENERATED_FILE}" "dist/prism-mw-${PKG_VER}-${{ matrix.target }}.${{ matrix.ext }}"
           ls -lh dist/
 
       - name: Upload platform SDK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: prism_mw-${{ matrix.target }}
-          path: dist/prism_mw-*-${{ matrix.target }}.${{ matrix.ext }}
+          name: prism-mw-${{ matrix.target }}
+          path: dist/prism-mw-*-${{ matrix.target }}.${{ matrix.ext }}
           if-no-files-found: error
           retention-days: 30
 
@@ -139,9 +139,9 @@ jobs:
 
       - name: Smoke test all demos inside container
         run: |
-          docker run --rm prism-mw:ci prism_static_demo
-          docker run --rm prism-mw:ci prism_style_demo
-          docker run --rm prism-mw:ci prism_border_demo
+          docker run --rm prism-mw:ci prism-mw-static-demo
+          docker run --rm prism-mw:ci prism-mw-style-demo
+          docker run --rm prism-mw:ci prism-mw-border-demo
 
       - name: Log in to GitHub Container Registry
         if: startsWith(github.ref, 'refs/tags/v')
@@ -185,7 +185,7 @@ jobs:
       - name: Generate SHA256 checksums
         working-directory: release_assets
         run: |
-          sha256sum prism_mw-* > SHA256SUMS.txt
+          sha256sum prism-mw-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release and attach platform downloads
@@ -193,5 +193,5 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            release_assets/prism_mw-*
+            release_assets/prism-mw-*
             release_assets/SHA256SUMS.txt

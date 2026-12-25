@@ -1,4 +1,4 @@
-#include "prism_mw/prism_mw.hpp"
+#include "prism-mw/prism-mw.hpp"
 
 #include <iostream>
 #include <memory>

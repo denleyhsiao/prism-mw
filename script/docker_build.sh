@@ -9,7 +9,7 @@ usage() {
 Usage: $(basename "$0") [OPTION]
 
 Options:
-  --run       Build runtime image and run all three Prism-MW demos (default)
+  --run       Build runtime image and run all three prism-mw demos (default)
   --sdk       Build developer SDK image (${IMAGE_NAME}:sdk)
   --export    Build and export Linux SDK .tar.gz package into ./dist
   -h, --help  Show this help message
@@ -21,9 +21,9 @@ MODE="${1:---run}"
 case "${MODE}" in
   --run)
     docker build --target runtime -t "${IMAGE_NAME}:latest" "${WORK_PATH}"
-    docker run --rm "${IMAGE_NAME}:latest" prism_static_demo
-    docker run --rm "${IMAGE_NAME}:latest" prism_style_demo
-    docker run --rm "${IMAGE_NAME}:latest" prism_border_demo
+    docker run --rm "${IMAGE_NAME}:latest" prism-mw-static-demo
+    docker run --rm "${IMAGE_NAME}:latest" prism-mw-style-demo
+    docker run --rm "${IMAGE_NAME}:latest" prism-mw-border-demo
     ;;
   --sdk)
     docker build --target sdk -t "${IMAGE_NAME}:sdk" "${WORK_PATH}"

@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(
-  prism_mw
+  prism-mw
   VERSION 2.0.0
   DESCRIPTION "Modern C++23 implementation of Prism-MW Style-Aware Architectural Middleware"
-  HOMEPAGE_URL "https://github.com/argusai/prism_mw"
+  HOMEPAGE_URL "https://github.com/argusai/prism-mw"
   LANGUAGES CXX
 )
 
@@ -16,10 +16,10 @@ endif()
 
 # Decoupled options: core library has zero third-party dependencies.
 # Tests default to OFF so library users never need GoogleTest installed.
-option(PRISM_MW_BUILD_SHARED "Build prism_mw as a shared library" OFF)
-option(PRISM_MW_BUILD_EXAMPLES "Build runnable Prism-MW example applications" ${PRISM_MW_IS_TOP_LEVEL})
-option(PRISM_MW_BUILD_TESTS "Build Prism-MW unit and integration tests" OFF)
-option(PRISM_MW_INSTALL "Generate install and package targets for prism_mw" ${PRISM_MW_IS_TOP_LEVEL})
+option(PRISM_MW_BUILD_SHARED "Build prism-mw as a shared library" OFF)
+option(PRISM_MW_BUILD_EXAMPLES "Build runnable prism-mw example applications" ${PRISM_MW_IS_TOP_LEVEL})
+option(PRISM_MW_BUILD_TESTS "Build prism-mw unit and integration tests" OFF)
+option(PRISM_MW_INSTALL "Generate install and package targets for prism-mw" ${PRISM_MW_IS_TOP_LEVEL})
 option(PRISM_MW_INSTALL_EXAMPLES "Include compiled example binaries in install/package output" OFF)
 
 find_package(Threads REQUIRED)
@@ -30,7 +30,7 @@ else()
   set(PRISM_MW_LIB_TYPE STATIC)
 endif()
 
-add_library(prism_mw ${PRISM_MW_LIB_TYPE}
+add_library(prism-mw ${PRISM_MW_LIB_TYPE}
   src/address.cpp
   src/event.cpp
   src/fifo_scheduler.cpp
@@ -47,47 +47,47 @@ add_library(prism_mw ${PRISM_MW_LIB_TYPE}
   src/socket_distribution.cpp
 )
 
-add_library(prism_mw::prism_mw ALIAS prism_mw)
+add_library(prism-mw::prism-mw ALIAS prism-mw)
 
-target_compile_features(prism_mw PUBLIC cxx_std_23)
+target_compile_features(prism-mw PUBLIC cxx_std_23)
 
-set_target_properties(prism_mw PROPERTIES
+set_target_properties(prism-mw PROPERTIES
   VERSION ${PROJECT_VERSION}
   SOVERSION ${PROJECT_VERSION_MAJOR}
-  EXPORT_NAME prism_mw
+  EXPORT_NAME prism-mw
   CXX_EXTENSIONS OFF
   WINDOWS_EXPORT_ALL_SYMBOLS ON
 )
 
 include(GNUInstallDirs)
 
-target_include_directories(prism_mw
+target_include_directories(prism-mw
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
-target_link_libraries(prism_mw
+target_link_libraries(prism-mw
   PUBLIC
     Threads::Threads
 )
 
 if(WIN32)
-  target_link_libraries(prism_mw PRIVATE ws2_32)
+  target_link_libraries(prism-mw PRIVATE ws2_32)
 endif()
 
 if(MSVC)
-  target_compile_options(prism_mw PRIVATE /W4 /permissive- /utf-8)
+  target_compile_options(prism-mw PRIVATE /W4 /permissive- /utf-8)
 else()
-  target_compile_options(prism_mw PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(prism-mw PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 if(PRISM_MW_INSTALL)
   include(CMakePackageConfigHelpers)
 
   install(
-    TARGETS prism_mw
-    EXPORT prism_mwTargets
+    TARGETS prism-mw
+    EXPORT prism-mwTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -95,7 +95,7 @@ if(PRISM_MW_INSTALL)
   )
 
   install(
-    DIRECTORY include/prism_mw
+    DIRECTORY include/prism-mw
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
   )
 
@@ -104,35 +104,35 @@ if(PRISM_MW_INSTALL)
     DESTINATION ${CMAKE_INSTALL_DOCDIR}
   )
 
-  set(PRISM_MW_CMAKE_CONFIG_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/prism_mw")
+  set(PRISM_MW_CMAKE_CONFIG_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/prism-mw")
 
   configure_package_config_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/prism_mwConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfig.cmake"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/prism-mwConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/prism-mwConfig.cmake"
     INSTALL_DESTINATION "${PRISM_MW_CMAKE_CONFIG_DIR}"
   )
 
   write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfigVersion.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/prism-mwConfigVersion.cmake"
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion
   )
 
   install(
-    EXPORT prism_mwTargets
-    FILE prism_mwTargets.cmake
-    NAMESPACE prism_mw::
+    EXPORT prism-mwTargets
+    FILE prism-mwTargets.cmake
+    NAMESPACE prism-mw::
     DESTINATION "${PRISM_MW_CMAKE_CONFIG_DIR}"
   )
 
   install(
     FILES
-      "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfig.cmake"
-      "${CMAKE_CURRENT_BINARY_DIR}/prism_mwConfigVersion.cmake"
+      "${CMAKE_CURRENT_BINARY_DIR}/prism-mwConfig.cmake"
+      "${CMAKE_CURRENT_BINARY_DIR}/prism-mwConfigVersion.cmake"
     DESTINATION "${PRISM_MW_CMAKE_CONFIG_DIR}"
   )
 
-  set(CPACK_PACKAGE_NAME "prism_mw")
+  set(CPACK_PACKAGE_NAME "prism-mw")
   set(CPACK_PACKAGE_VENDOR "Prism-MW")
   set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
   set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")

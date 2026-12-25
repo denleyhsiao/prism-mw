@@ -1,15 +1,15 @@
 cmake_minimum_required(VERSION 3.20)
 
 # Supports both integrated build (-DPRISM_MW_BUILD_TESTS=ON) and completely decoupled
-# standalone build against an installed prism_mw package:
-#   cmake -S test -B build-test -DCMAKE_PREFIX_PATH=/path/to/prism_mw_sdk
+# standalone build against an installed prism-mw package:
+#   cmake -S test -B build-test -DCMAKE_PREFIX_PATH=/path/to/prism-mw-sdk
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-  project(prism_mw_tests LANGUAGES CXX)
+  project(prism-mw-tests LANGUAGES CXX)
   set(CMAKE_CXX_STANDARD 23)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   set(CMAKE_CXX_EXTENSIONS OFF)
   enable_testing()
-  find_package(prism_mw CONFIG REQUIRED)
+  find_package(prism-mw CONFIG REQUIRED)
 endif()
 
 option(PRISM_MW_FETCH_GTEST "Automatically fetch GoogleTest if not installed on system" ON)
@@ -34,32 +34,32 @@ if(NOT GTest_FOUND)
   FetchContent_MakeAvailable(googletest)
 endif()
 
-add_executable(prism_mw_tests
+add_executable(prism-mw-tests
   core_types_test.cpp
   scheduler_dispatcher_test.cpp
   architecture_style_test.cpp
 )
 
 if(TARGET GTest::gtest_main)
-  target_link_libraries(prism_mw_tests
+  target_link_libraries(prism-mw-tests
     PRIVATE
-      prism_mw::prism_mw
+      prism-mw::prism-mw
       GTest::gtest
       GTest::gtest_main
   )
 else()
-  target_include_directories(prism_mw_tests PRIVATE ${GTEST_INCLUDE_DIRS})
-  target_link_libraries(prism_mw_tests
+  target_include_directories(prism-mw-tests PRIVATE ${GTEST_INCLUDE_DIRS})
+  target_link_libraries(prism-mw-tests
     PRIVATE
-      prism_mw::prism_mw
+      prism-mw::prism-mw
       ${GTEST_BOTH_LIBRARIES}
   )
 endif()
 
 if(MSVC)
-  target_compile_options(prism_mw_tests PRIVATE /W4 /permissive- /utf-8)
+  target_compile_options(prism-mw-tests PRIVATE /W4 /permissive- /utf-8)
 else()
-  target_compile_options(prism_mw_tests PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(prism-mw-tests PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_test(NAME prism_mw_tests COMMAND prism_mw_tests)
+add_test(NAME prism-mw-tests COMMAND prism-mw-tests)

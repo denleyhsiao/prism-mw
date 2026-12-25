@@ -1,7 +1,7 @@
 #ifndef PRISM_MW_BRICK_HPP_
 #define PRISM_MW_BRICK_HPP_
 
-#include "prism_mw/types.hpp"
+#include "prism-mw/types.hpp"
 
 #include <memory>
 #include <string>

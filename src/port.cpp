@@ -1,7 +1,7 @@
-#include "prism_mw/port.hpp"
+#include "prism-mw/port.hpp"
 
-#include "prism_mw/event.hpp"
-#include "prism_mw/scaffold.hpp"
+#include "prism-mw/event.hpp"
+#include "prism-mw/scaffold.hpp"
 
 namespace prism_mw {
 

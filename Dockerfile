@@ -37,7 +37,7 @@ RUN if [ "${RUN_TESTS}" = "ON" ]; then \
       ctest --test-dir build --output-on-failure; \
     fi
 
-RUN cmake --install build --prefix /opt/prism_mw \
+RUN cmake --install build --prefix /opt/prism-mw \
   && mkdir -p /dist \
   && cpack --config build/CPackConfig.cmake -C Release -G TGZ -B /dist \
   && rm -rf /dist/_CPack_Packages
@@ -45,7 +45,7 @@ RUN cmake --install build --prefix /opt/prism_mw \
 # Verify decoupled downstream consumption against installed SDK inside builder
 RUN cmake -S example -B /tmp/verify-consumer -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_PREFIX_PATH=/opt/prism_mw \
+    -DCMAKE_PREFIX_PATH=/opt/prism-mw \
   && cmake --build /tmp/verify-consumer --parallel \
   && rm -rf /tmp/verify-consumer
 
@@ -57,7 +57,7 @@ FROM scratch AS export
 COPY --from=builder /dist/*.tar.gz /
 
 # ==============================================================================
-# Stage 3: SDK (C++23 development base image with prism_mw pre-installed)
+# Stage 3: SDK (C++23 development base image with prism-mw pre-installed)
 # Usage: docker build --target sdk -t prism-mw:sdk .
 # ==============================================================================
 FROM ubuntu:24.04 AS sdk
@@ -70,7 +70,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ninja-build \
   && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /opt/prism_mw/ /usr/local/
+COPY --from=builder /opt/prism-mw/ /usr/local/
 
 WORKDIR /app
 
@@ -82,10 +82,10 @@ FROM ubuntu:24.04 AS runtime
 
 RUN useradd --create-home --shell /bin/bash prism
 
-COPY --from=builder /opt/prism_mw/bin/ /usr/local/bin/
-COPY --from=builder /opt/prism_mw/share/doc/prism_mw/ /usr/local/share/doc/prism_mw/
+COPY --from=builder /opt/prism-mw/bin/ /usr/local/bin/
+COPY --from=builder /opt/prism-mw/share/doc/prism-mw/ /usr/local/share/doc/prism-mw/
 
 USER prism
 WORKDIR /home/prism
 
-CMD ["prism_static_demo"]
+CMD ["prism-mw-static-demo"]

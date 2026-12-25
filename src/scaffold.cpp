@@ -1,11 +1,11 @@
-#include "prism_mw/scaffold.hpp"
+#include "prism-mw/scaffold.hpp"
 
-#include "prism_mw/dispatcher.hpp"
-#include "prism_mw/event.hpp"
-#include "prism_mw/fifo_scheduler.hpp"
-#include "prism_mw/monitor.hpp"
-#include "prism_mw/round_robin_dispatcher.hpp"
-#include "prism_mw/scheduler.hpp"
+#include "prism-mw/dispatcher.hpp"
+#include "prism-mw/event.hpp"
+#include "prism-mw/fifo_scheduler.hpp"
+#include "prism-mw/monitor.hpp"
+#include "prism-mw/round_robin_dispatcher.hpp"
+#include "prism-mw/scheduler.hpp"
 
 namespace prism_mw {
 

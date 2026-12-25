@@ -1,5 +1,7 @@
-#include "prism_mw/monitor.hpp"
-#include "prism_mw/event.hpp"
+#include "prism-mw/monitor.hpp"
+#include "prism-mw/event.hpp"
+
+#include <mutex>
 
 namespace prism_mw {
 

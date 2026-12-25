@@ -1,5 +1,5 @@
-#include "prism_mw/fifo_scheduler.hpp"
-#include "prism_mw/event.hpp"
+#include "prism-mw/fifo_scheduler.hpp"
+#include "prism-mw/event.hpp"
 
 #include <algorithm>
 
