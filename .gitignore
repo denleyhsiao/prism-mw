@@ -1,3 +1,8 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+
 # Prerequisites
 *.d
 
@@ -16,10 +21,6 @@
 *.dylib
 *.dll
 
-# Fortran module files
-*.mod
-*.smod
-
 # Compiled Static libraries
 *.lai
 *.la
@@ -30,3 +31,9 @@
 *.exe
 *.out
 *.app
+
+# macOS / Editor
+.DS_Store
+.vscode/
+.idea/
+compile_commands.json
