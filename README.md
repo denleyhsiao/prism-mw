@@ -1,5 +1,10 @@
 # prism-mw (Modern C++23)
 
+[![Build, Test & Release Packages](https://github.com/denleyhsiao/prism-mw/actions/workflows/ci-and-release.yml/badge.svg?branch=master)](https://github.com/denleyhsiao/prism-mw/actions/workflows/ci-and-release.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/denleyhsiao/prism-mw)](https://github.com/denleyhsiao/prism-mw/releases)
+[![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C.svg)](https://en.cppreference.com/w/cpp/23)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 现代 **C++23** 跨平台重构实现的 **prism-mw** —— 面向资源受限与分布式系统的**架构风格感知中间件**（源自 IEEE TSE 2005 经典论文 *"A Style-Aware Architectural Middleware for Resource-Constrained, Distributed Systems"*）。
 
 - **零外部第三方依赖**：核心基础库仅依赖 C++23 标准库与系统原生线程/网络库（POSIX Threads/Sockets 或 Windows Winsock2）。
