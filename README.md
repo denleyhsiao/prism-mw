@@ -95,8 +95,8 @@ cmake --build build -j
 include(FetchContent)
 FetchContent_Declare(
   prism-mw
-  GIT_REPOSITORY https://github.com/argusai/prism-mw.git
-  GIT_TAG        main # 或指定发版 Tag，如 v2.0.0
+  GIT_REPOSITORY https://github.com/denleyhsiao/prism-mw.git
+  GIT_TAG        master # 或指定发版 Tag，如 v2.0.0
 )
 FetchContent_MakeAvailable(prism-mw)
 
@@ -300,10 +300,19 @@ docker compose run --rm border-demo
 docker compose run --rm sdk-dev
 ```
 
-### 3. 基于 `sdk` 镜像构建下游业务应用
+### 3. 直接拉取 GHCR 预构建镜像或基于 `sdk` 镜像构建下游业务应用
+
+推送 `v*` 标签发版后，CI 会自动向 GitHub Container Registry 推送支持 `linux/amd64` 与 `linux/arm64` 的多架构镜像：
+
+```bash
+# 直接运行预构建运行时镜像中的示例
+docker run --rm ghcr.io/denleyhsiao/prism-mw:latest prism-mw-static-demo
+```
+
+也可以直接基于本地构建的 `prism-mw:sdk` 或 GHCR 上的 `ghcr.io/denleyhsiao/prism-mw:sdk` 构建下游业务应用：
 
 ```dockerfile
-FROM prism-mw:sdk
+FROM ghcr.io/denleyhsiao/prism-mw:sdk
 WORKDIR /app
 COPY . .
 # 镜像内 /usr/local 已预装 prism-mw，直接 find_package(prism-mw CONFIG REQUIRED) 即可
@@ -317,7 +326,7 @@ RUN cmake -S . -B build -G Ninja && cmake --build build
 工作流配置文件位于 [.github/workflows/ci-and-release.yml](.github/workflows/ci-and-release.yml)：
 
 1. **日常推送 / PR / 手动触发 (`workflow_dispatch`)**：
-   自动在 5 个目标平台矩阵上完成编译、单元测试、SDK 独立消费验证，并在 Actions 页面生成可下载的预编译包 Artifacts：
+   自动在 5 个目标平台矩阵上完成编译、单元测试（`macos-x86_64` 在 `macos-latest` 上交叉编译）、SDK 独立消费验证与 Docker 多阶段镜像冒烟测试，并在 Actions 页面生成可下载的预编译包 Artifacts：
    - `prism-mw-<ver>-linux-x86_64.tar.gz`
    - `prism-mw-<ver>-linux-arm64.tar.gz`
    - `prism-mw-<ver>-macos-arm64.tar.gz`
@@ -328,7 +337,7 @@ RUN cmake -S . -B build -G Ninja && cmake --build build
    git tag v2.0.0
    git push origin v2.0.0
    ```
-   推送标签后，GitHub Actions 会自动汇总所有平台安装包并生成 `SHA256SUMS.txt` 校验文件，自动创建包含下载链接与变更日志的 **GitHub Release**，并向 GHCR 推送多架构镜像。
+   推送标签后，GitHub Actions 会自动汇总所有平台安装包并生成 `SHA256SUMS.txt` 校验文件，自动创建包含下载链接与变更日志的 **GitHub Release**，并向 GHCR 推送 `linux/amd64` / `linux/arm64` 多架构运行时镜像（`:<ver>` / `:latest`）与 SDK 开发镜像（`:<ver>-sdk` / `:sdk`）。
 
 ---
 

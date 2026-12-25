@@ -107,7 +107,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: prism-mw-${{ matrix.target }}
-          path: dist/prism-mw-*-${{ matrix.target }}.${{ matrix.ext }}
+          path: dist/
+          compression-level: 0
           if-no-files-found: error
           retention-days: 30
 
@@ -179,12 +180,15 @@ jobs:
       - name: Download all platform packages
         uses: actions/download-artifact@v4
         with:
-          path: release_assets
-          merge-multiple: true
+          pattern: prism-mw-*
+          path: release_assets_raw
 
-      - name: Generate SHA256 checksums
-        working-directory: release_assets
+      - name: Collect packages and generate SHA256 checksums
         run: |
+          mkdir -p release_assets
+          find release_assets_raw -type f -name 'prism-mw-*' -exec mv {} release_assets/ \;
+          cd release_assets
+          ls -lh
           sha256sum prism-mw-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 

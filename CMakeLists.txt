@@ -4,7 +4,7 @@ project(
   prism-mw
   VERSION 2.0.0
   DESCRIPTION "Modern C++23 implementation of Prism-MW Style-Aware Architectural Middleware"
-  HOMEPAGE_URL "https://github.com/argusai/prism-mw"
+  HOMEPAGE_URL "https://github.com/denleyhsiao/prism-mw"
   LANGUAGES CXX
 )
 
