@@ -326,7 +326,7 @@ RUN cmake -S . -B build -G Ninja && cmake --build build
 工作流配置文件位于 [.github/workflows/ci-and-release.yml](.github/workflows/ci-and-release.yml)：
 
 1. **日常推送 / PR / 手动触发 (`workflow_dispatch`)**：
-   自动在 5 个目标平台矩阵上完成编译、单元测试（`macos-x86_64` 在 `macos-latest` 上交叉编译）、SDK 独立消费验证与 Docker 多阶段镜像冒烟测试，并在 Actions 页面生成可下载的预编译包 Artifacts：
+   自动在 5 个目标平台矩阵上完成编译、单元测试（`macos-arm64` 在 `macos-15-intel` 上交叉编译）、SDK 独立消费验证与 Docker 多阶段镜像冒烟测试，并在 Actions 页面生成可下载的预编译包 Artifacts：
    - `prism-mw-<ver>-linux-x86_64.tar.gz`
    - `prism-mw-<ver>-linux-arm64.tar.gz`
    - `prism-mw-<ver>-macos-arm64.tar.gz`
